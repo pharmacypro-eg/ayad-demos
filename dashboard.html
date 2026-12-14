@@ -282,7 +282,7 @@
     const W = 720, H = 250, padX = 34, padTop = 14, padBottom = 34;
     const max = Math.max(...sales) * 1.12;
     const innerW = W - padX * 2, innerH = H - padTop - padBottom;
-    const x = i => padX + (sales.length === 1 ? innerW / 2 : (i * innerW) / (sales.length - 1));
+    const x = i => padX + innerW - (sales.length === 1 ? innerW / 2 : (i * innerW) / (sales.length - 1));
     const y = v => padTop + innerH - (v / max) * innerH;
 
     const line = sales.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
@@ -298,7 +298,7 @@
     const grid = [0, .25, .5, .75, 1].map(t => {
       const gy = padTop + innerH - t * innerH;
       return `<line x1="${padX}" y1="${gy.toFixed(1)}" x2="${W - padX}" y2="${gy.toFixed(1)}" stroke="#eef3f6" stroke-width="1"/>
-              <text x="${W - padX + 6}" y="${(gy + 4).toFixed(1)}" text-anchor="start">${fmt(Math.round(max * t))}</text>`;
+              <text x="${W - padX - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end">${fmt(Math.round(max * t))}</text>`;
     }).join("");
 
     const step = Math.ceil(labels.length / 7);
