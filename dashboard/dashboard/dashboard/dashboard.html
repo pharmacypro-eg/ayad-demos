@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة بيانات متجر — نموذج تجريبي</title>
+<meta name="description" content="لوحة بيانات تجريبية لمتجر إلكتروني: مؤشرات الأداء، رسم المبيعات اليومية، أفضل الأقسام، مصادر الزيارات، وآخر الطلبات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f7f9;
+    --card:#ffffff;
+    --ink:#0f2233;
+    --ink-soft:#5b7086;
+    --line:#e3eaf0;
+    --brand:#0d5c63;
+    --brand-2:#12857f;
+    --gold:#c8a15a;
+    --ok:#1f9d63;
+    --bad:#c0504d;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1180px,94%);margin-inline:auto}
+
+  header.top{
+    background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;
+  }
+  .top-bar{display:flex;align-items:center;gap:18px;height:70px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;font-size:17px}
+  .top-bar .spacer{margin-inline-start:auto}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink-soft);font-weight:700}
+  .pill b{color:var(--ink)}
+
+  .ranges{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;
+    font-family:inherit;transition:.18s ease;
+  }
+  .chip:hover{border-color:#c6d6e0;color:var(--ink)}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  main{padding:26px 0 60px}
+  .head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+  h1{font-size:clamp(22px,2.6vw,30px);margin:0 0 6px;font-weight:800;letter-spacing:-.2px}
+  .sub{margin:0;color:var(--ink-soft);font-size:15px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .kpi .label{font-size:13.5px;color:var(--ink-soft);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .kpi .value{font-size:27px;font-weight:800;letter-spacing:-.5px}
+  .kpi .value small{font-size:14px;font-weight:700;color:var(--ink-soft);margin-inline-start:4px}
+  .delta{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;margin-top:10px}
+  .delta.up{color:var(--ok)}
+  .delta.down{color:var(--bad)}
+  .delta span{color:var(--ink-soft);font-weight:500}
+
+  .grid-2{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin-bottom:18px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .panel-head h2{font-size:16.5px;margin:0;font-weight:800}
+  .panel-head .hint{font-size:12.5px;color:var(--ink-soft)}
+  .legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap}
+  .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-end:6px}
+
+  .chart{width:100%;height:250px;display:block}
+  .chart text{font-family:inherit;font-size:11px;fill:#8aa0b3}
+
+  .bars{display:grid;gap:14px}
+  .bar-row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;font-size:14px}
+  .bar-track{grid-column:1/-1;height:9px;background:#eef3f6;border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .5s ease}
+  .bar-row b{font-weight:700}
+  .bar-row span{color:var(--ink-soft);font-weight:700;font-size:13px}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:12.5px;color:var(--ink-soft);font-weight:700;background:#fafcfd}
+  tbody tr:last-child td{border-bottom:0}
+  .badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}
+  .badge.ok{background:#e8f6ee;color:#1f7a4f}
+  .badge.wait{background:#fdf4e3;color:#9a7223}
+  .badge.cancel{background:#fbeaea;color:#a4453f}
+
+  footer{padding:26px 0;color:var(--ink-soft);font-size:13px;border-top:1px solid var(--line);background:#fff}
+  .foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid-2{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .kpis{grid-template-columns:1fr}
+    .top-bar{height:auto;padding:12px 0;flex-wrap:wrap;gap:10px}
+    .top-bar .spacer{display:none}
+    table{font-size:13px}
+    th,td{padding:10px 6px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-bar">
+    <a class="brand" href="#"><span class="mark">ن</span> متجر النخيل</a>
+    <span class="pill">لوحة بيانات <b>تجريبية</b></span>
+    <div class="spacer"></div>
+    <span class="pill">آخر تحديث: اليوم 9:30 ص</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head-row">
+    <div>
+      <h1>أداء المتجر</h1>
+      <p class="sub">ملخص المبيعات والطلبات والزيارات في الفترة المحددة.</p>
+    </div>
+    <div class="ranges" id="ranges">
+      <button class="chip active" data-range="7">آخر 7 أيام</button>
+      <button class="chip" data-range="30">آخر 30 يومًا</button>
+      <button class="chip" data-range="90">آخر 90 يومًا</button>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>المبيعات اليومية</h2>
+        <div class="legend">
+          <span><i style="background:#0d5c63"></i>المبيعات</span>
+          <span><i style="background:#c8a15a"></i>الطلبات</span>
+        </div>
+      </div>
+      <svg class="chart" id="salesChart" viewBox="0 0 720 250" preserveAspectRatio="none" role="img" aria-label="رسم المبيعات اليومية"></svg>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>أفضل الأقسام</h2><span class="hint">بالقيمة</span></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head"><h2>آخر الطلبات</h2><span class="hint">5 طلبات</span></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>رقم الطلب</th><th>العميل</th><th>القسم</th><th>المبلغ</th><th>الحالة</th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>مصادر الزيارات</h2><span class="hint">نسبة من الإجمالي</span></div>
+      <div class="bars" id="sources"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© 2026 متجر النخيل — لوحة بيانات نموذجية.</span>
+    <span>نموذج تجريبي من تصميم محمود عياد، والبيانات الواردة فيه افتراضية.</span>
+  </div>
+</footer>
+
+<script>
+  const DATA = {
+    7: {
+      kpis: [
+        { label: "إجمالي المبيعات", value: "48,320", unit: "جنيه", delta: 12.4 },
+        { label: "عدد الطلبات", value: "312", unit: "طلب", delta: 8.1 },
+        { label: "متوسط قيمة الطلب", value: "154.9", unit: "جنيه", delta: -2.3 },
+        { label: "معدل التحويل", value: "3.8", unit: "%", delta: 0.6 }
+      ],
+      sales: [4200, 5100, 4800, 6900, 7400, 8600, 11320],
+      orders: [26, 31, 29, 44, 47, 55, 80],
+      labels: ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"],
+      sections: [
+        { name: "إلكترونيات", value: 18400 },
+        { name: "المنزل والمطبخ", value: 12950 },
+        { name: "العناية الشخصية", value: 8300 },
+        { name: "ألعاب", value: 5670 },
+        { name: "أخرى", value: 3000 }
+      ],
+      sources: [
+        { name: "بحث جوجل", value: 42 },
+        { name: "إعلانات سوشيال", value: 27 },
+        { name: "زيارات مباشرة", value: 19 },
+        { name: "حملات بريدية", value: 12 }
+      ]
+    },
+    30: {
+      kpis: [
+        { label: "إجمالي المبيعات", value: "196,540", unit: "جنيه", delta: 9.2 },
+        { label: "عدد الطلبات", value: "1,286", unit: "طلب", delta: 6.4 },
+        { label: "متوسط قيمة الطلب", value: "152.8", unit: "جنيه", delta: -1.1 },
+        { label: "معدل التحويل", value: "3.4", unit: "%", delta: 0.3 }
+      ],
+      sales: [5200, 6100, 5800, 7200, 6900, 8100, 9400, 8800, 7600, 9100, 10400, 11800, 10900, 12200, 13400, 12600, 11900, 13800, 14200, 13100, 15400, 16800, 15200, 14100, 17200, 18900, 19600, 17400, 18100, 20840],
+      orders: [34, 39, 36, 46, 44, 52, 61, 57, 49, 59, 67, 76, 70, 79, 86, 81, 77, 89, 92, 85, 99, 108, 98, 91, 111, 122, 126, 112, 117, 134],
+      labels: Array.from({length: 30}, (_, i) => (i + 1).toString()),
+      sections: [
+        { name: "إلكترونيات", value: 74600 },
+        { name: "المنزل والمطبخ", value: 52100 },
+        { name: "العناية الشخصية", value: 33400 },
+        { name: "ألعاب", value: 22900 },
+        { name: "أخرى", value: 13540 }
+      ],
+      sources: [
+        { name: "بحث جوجل", value: 39 },
+        { name: "إعلانات سوشيال", value: 29 },
+        { name: "زيارات مباشرة", value: 20 },
+        { name: "حملات بريدية", value: 12 }
+      ]
+    },
+    90: {
+      kpis: [
+        { label: "إجمالي المبيعات", value: "573,900", unit: "جنيه", delta: 18.7 },
+        { label: "عدد الطلبات", value: "3,742", unit: "طلب", delta: 14.2 },
+        { label: "متوسط قيمة الطلب", value: "153.4", unit: "جنيه", delta: 1.9 },
+        { label: "معدل التحويل", value: "3.1", unit: "%", delta: -0.2 }
+      ],
+      sales: [42000, 48600, 51200, 47800, 55400, 60100, 58400, 63200, 68900, 71200, 66500, 74900, 82400, 80300, 86800, 91200, 88700, 96400, 102100, 99700, 108400, 112800, 109600, 117300, 121500, 118900, 124700, 131200, 128400, 137600],
+      orders: [268, 312, 329, 305, 356, 389, 374, 408, 441, 462, 429, 486, 534, 519, 561, 592, 574, 625, 662, 645, 703, 731, 709, 762, 788, 770, 809, 851, 832, 892],
+      labels: Array.from({length: 30}, (_, i) => "أ" + (i + 1)),
+      sections: [
+        { name: "إلكترونيات", value: 218400 },
+        { name: "المنزل والمطبخ", value: 152300 },
+        { name: "العناية الشخصية", value: 96700 },
+        { name: "ألعاب", value: 68100 },
+        { name: "أخرى", value: 38400 }
+      ],
+      sources: [
+        { name: "بحث جوجل", value: 41 },
+        { name: "إعلانات سوشيال", value: 26 },
+        { name: "زيارات مباشرة", value: 21 },
+        { name: "حملات بريدية", value: 12 }
+      ]
+    }
+  };
+
+  const ORDERS = [
+    { id: "#10428", name: "سارة عبد الله", cat: "إلكترونيات", amount: "1,240", status: "ok", label: "مكتمل" },
+    { id: "#10427", name: "محمود سالم", cat: "المنزل والمطبخ", amount: "560", status: "ok", label: "مكتمل" },
+    { id: "#10426", name: "نورهان يوسف", cat: "العناية الشخصية", amount: "315", status: "wait", label: "قيد الشحن" },
+    { id: "#10425", name: "كريم فتحي", cat: "ألعاب", amount: "780", status: "wait", label: "قيد الشحن" },
+    { id: "#10424", name: "هبة مصطفى", cat: "إلكترونيات", amount: "2,150", status: "cancel", label: "ملغي" }
+  ];
+
+  const fmt = n => n.toLocaleString("en-US");
+
+  function renderKpis(kpis) {
+    document.getElementById("kpis").innerHTML = kpis.map(k => {
+      const dir = k.delta >= 0 ? "up" : "down";
+      const arrow = k.delta >= 0 ? "▲" : "▼";
+      return `<div class="kpi">
+        <div class="label">${k.label}</div>
+        <div class="value">${k.value}<small>${k.unit}</small></div>
+        <div class="delta ${dir}">${arrow} ${Math.abs(k.delta)}% <span>مقارنة بالفترة السابقة</span></div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderChart(sales, orders, labels) {
+    const svg = document.getElementById("salesChart");
+    const W = 720, H = 250, padX = 34, padTop = 14, padBottom = 34;
+    const max = Math.max(...sales) * 1.12;
+    const innerW = W - padX * 2, innerH = H - padTop - padBottom;
+    const x = i => padX + (sales.length === 1 ? innerW / 2 : (i * innerW) / (sales.length - 1));
+    const y = v => padTop + innerH - (v / max) * innerH;
+
+    const line = sales.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    const area = `${line} L${x(sales.length - 1).toFixed(1)},${(padTop + innerH).toFixed(1)} L${x(0).toFixed(1)},${(padTop + innerH).toFixed(1)} Z`;
+
+    const maxOrders = Math.max(...orders) * 1.15;
+    const bars = orders.map((v, i) => {
+      const bw = Math.max(3, innerW / orders.length * 0.32);
+      const h = (v / maxOrders) * innerH * 0.55;
+      return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(padTop + innerH - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#c8a15a" opacity=".55"/>`;
+    }).join("");
+
+    const grid = [0, .25, .5, .75, 1].map(t => {
+      const gy = padTop + innerH - t * innerH;
+      return `<line x1="${padX}" y1="${gy.toFixed(1)}" x2="${W - padX}" y2="${gy.toFixed(1)}" stroke="#eef3f6" stroke-width="1"/>
+              <text x="${W - padX + 6}" y="${(gy + 4).toFixed(1)}" text-anchor="start">${fmt(Math.round(max * t))}</text>`;
+    }).join("");
+
+    const step = Math.ceil(labels.length / 7);
+    const xLabels = labels.map((l, i) => i % step === 0
+      ? `<text x="${x(i).toFixed(1)}" y="${H - 10}" text-anchor="middle">${l}</text>` : "").join("");
+
+    const dots = sales.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="#0d5c63"/>`).join("");
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d5c63" stop-opacity=".28"/>
+          <stop offset="100%" stop-color="#0d5c63" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      ${bars}
+      <path d="${area}" fill="url(#g1)"/>
+      <path d="${line}" fill="none" stroke="#0d5c63" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      ${xLabels}
+    `;
+  }
+
+  function renderBars(el, items, suffix) {
+    const max = Math.max(...items.map(i => i.value));
+    document.getElementById(el).innerHTML = items.map(i => `
+      <div class="bar-row">
+        <b>${i.name}</b>
+        <span>${fmt(i.value)}${suffix || ""}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${(i.value / max * 100).toFixed(1)}%"></div></div>
+      </div>`).join("");
+  }
+
+  function renderOrders() {
+    document.getElementById("ordersBody").innerHTML = ORDERS.map(o => `
+      <tr>
+        <td><b>${o.id}</b></td>
+        <td>${o.name}</td>
+        <td>${o.cat}</td>
+        <td>${o.amount} جنيه</td>
+        <td><span class="badge ${o.status}">${o.label}</span></td>
+      </tr>`).join("");
+  }
+
+  function render(range) {
+    const d = DATA[range];
+    renderKpis(d.kpis);
+    renderChart(d.sales, d.orders, d.labels);
+    renderBars("bars", d.sections);
+    renderBars("sources", d.sources, "%");
+  }
+
+  document.getElementById("ranges").addEventListener("click", e => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    render(btn.dataset.range);
+  });
+
+  renderOrders();
+  render(7);
+</script>
+</body>
+</html>
